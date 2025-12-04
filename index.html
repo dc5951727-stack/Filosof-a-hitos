@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Gran Síntesis vs. El Nominalismo</title>
+    
+    <!-- Tailwind CSS (Para el diseño impresionante) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React y ReactDOM (El motor de la app) -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (Para traducir el código) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* Animaciones personalizadas */
+        @keyframes fade-in-up {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slide-up {
+            0% { opacity: 0; transform: translateY(40px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up { animation: fade-in-up 1s ease-out forwards; }
+        .animate-slide-up { animation: slide-up 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-fade-in { animation: opacity 0.5s ease-in-out; }
+        
+        /* Tipografías Específicas */
+        .font-aquinas { font-family: 'Playfair Display', serif; }
+        .font-ockham { font-family: 'Inter', sans-serif; }
+        .font-title { font-family: 'Cinzel', serif; }
+
+        /* Estilos de barra de desplazamiento */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+    </style>
+</head>
+<body class="bg-black">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- ICONOS SVG (Inline para que funcione sin descargas extra) ---
+        const IconSparkles = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>;
+        const IconBookOpen = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+        const IconSun = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>;
+        const IconScale = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>;
+        const IconScissors = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg>;
+        const IconFeather = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/></svg>;
+        const IconScroll = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 19V5c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v16.18a.5.5 0 0 1-.75.43L15 19.35l-4.25 2.26a.5.5 0 0 1-.75-.43V19a2 2 0 0 0-2-2h-1"/><path d="M8 19a2 2 0 0 1-2 2v-1.18a.5.5 0 0 1 .75-.43L10.75 21.6"/><path d="M8 3a2 2 0 0 0-2 2v1c0 1.1.9 2 2 2h6.25a2 2 0 0 1 2 2v2.25a2 2 0 0 1-2 2H8a2 2 0 0 0-2 2v2"/></svg>;
+        const IconChevronDown = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>;
+        const IconLandmark = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>;
+        const IconBrain = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.97-3.284"/><path d="M17.97 14.716A4 4 0 0 1 16 18"/></svg>;
+
+
+        // --- DATOS DEL CONTENIDO ---
+        const contentData = {
+          aquinas: {
+            name: "Santo Tomás de Aquino",
+            title: "El Doctor Angélico",
+            era: "Siglo XIII (1225 - 1274)",
+            theme: "aquinas",
+            quote: "La fe y la razón son como las dos alas con las cuales el espíritu humano se eleva hacia la contemplación de la verdad.",
+            summary: "El artífice de la Gran Síntesis. Tomás logró unir la filosofía aristotélica (razón y naturaleza) con la teología cristiana (fe y revelación), creando el sistema escolástico más completo de la Edad Media.",
+            sections: [
+              {
+                id: "context",
+                title: "Contexto Histórico: El Siglo XIII",
+                text: "El siglo XIII fue la edad de oro de la escolástica. Las universidades (París, Oxford, Bolonia) estaban en auge. Occidente redescubrió las obras completas de Aristóteles a través de traducciones árabes (Averroes, Avicena). Esto provocó una crisis intelectual: ¿Cómo conciliar la ciencia racional pagana de Aristóteles con la revelación bíblica? Tomás de Aquino asumió este desafío monumental."
+              },
+              {
+                id: "synthesis",
+                title: "La Gran Síntesis: Fe y Razón",
+                text: "Para Tomás, no hay contradicción real entre Fe y Razón, pues ambas provienen de Dios. La razón (filosofía) parte de las criaturas para llegar a Dios (de abajo a arriba), mientras que la fe (teología) parte de la revelación divina (de arriba a abajo). La gracia no destruye la naturaleza, sino que la perfecciona. Tomás cristianizó a Aristóteles: Dios es el 'Acto Puro' y el 'Primer Motor Inmóvil'."
+              },
+              {
+                id: "five-ways",
+                title: "Las Cinco Vías (Quinque viae)",
+                text: "En su 'Summa Theologica', Tomás propone cinco argumentos a posteriori (basados en la experiencia sensible) para demostrar la existencia de Dios:\n\n1. Vía del Movimiento: Todo lo que se mueve es movido por otro. Debe haber un Primer Motor.\n2. Vía de la Causalidad Eficiente: No hay causa sin causa previa. Debe haber una Causa Incausada.\n3. Vía de la Contingencia: Los seres nacen y mueren (son contingentes). Debe existir un Ser Necesario.\n4. Vía de los Grados de Perfección: Vemos grados de bondad y verdad. Debe existir un Ser Sumamente Perfecto.\n5. Vía del Orden/Finalidad: El universo muestra un diseño inteligente. Debe haber una Inteligencia Ordenadora."
+              },
+              {
+                id: "ethics",
+                title: "Ética y Ley Natural",
+                text: "Tomás distingue cuatro tipos de ley: Eterna (la mente de Dios), Natural (la participación de la ley eterna en la criatura racional), Divina (Biblia) y Humana. La ética tomista es teleológica: el hombre busca la felicidad (beatitud), que solo se encuentra plenamente en la visión de Dios."
+              }
+            ]
+          },
+          ockham: {
+            name: "Guillermo de Ockham",
+            title: "El Venerabilis Inceptor",
+            era: "Siglo XIV (1285 - 1347)",
+            theme: "ockham",
+            quote: "No hay que multiplicar los entes sin necesidad. (Entia non sunt multiplicanda praeter necessitatem)",
+            summary: "El padre del Nominalismo y precursor de la ciencia moderna. Ockham rompió la síntesis tomista, separó radicalmente la fe de la razón y defendió que los universales son simples nombres, no realidades.",
+            sections: [
+              {
+                id: "context",
+                title: "Contexto Histórico: La Crisis del Siglo XIV",
+                text: "El siglo XIV trajo la Peste Negra, la Guerra de los Cien Años y el Cisma de Occidente. El optimismo racional del siglo XIII se derrumbó. Surgió un escepticismo sobre la capacidad de la razón para conocer a Dios. Ockham, un franciscano inglés, lideró esta crítica contra el sistema tomista y el papado."
+              },
+              {
+                id: "nominalism",
+                title: "El Nominalismo: El Fin de los Universales",
+                text: "A diferencia de Platón (que creía que las Ideas existen) y Aristóteles/Aquino (que creía que las esencias existen dentro de las cosas), Ockham afirmó que los 'Universales' (conceptos generales como 'Humanidad' o 'Blancura') NO existen en la realidad. Solo existen los individuos singulares (este hombre, esa piedra). Los universales son meros 'flatus vocis' (soplos de voz) o signos mentales que usamos para agrupar cosas parecidas. Esto es el Nominalismo."
+              },
+              {
+                id: "razor",
+                title: "La Navaja de Ockham (Parsimonia)",
+                text: "Es un principio metodológico de economía: 'En igualdad de condiciones, la explicación más sencilla suele ser la correcta'. Ockham usó esta 'navaja' para 'afeitar' conceptos metafísicos innecesarios. Si podemos explicar el mundo solo con individuos singulares, ¿para qué inventar 'esencias' invisibles? Esto sentó las bases del empirismo y el método científico moderno."
+              },
+              {
+                id: "politics",
+                title: "Política: Separación Iglesia-Estado",
+                text: "Ockham fue un radical político. Defendió que el Papa no tenía poder absoluto en asuntos temporales. Abogó por la separación total entre la esfera espiritual y la política, apoyando al Emperador Luis de Baviera contra el Papa Juan XXII. Anticipó el laicismo moderno."
+              }
+            ]
+          }
+        };
+
+        // --- COMPONENTES ---
+
+        const HeroSection = ({ startApp }) => (
+          <div className="relative h-screen w-full overflow-hidden flex flex-col items-center justify-center bg-gray-900 text-white text-center px-4 font-title">
+            <div className="absolute inset-0 z-0 opacity-40">
+              <img 
+                src="https://images.unsplash.com/photo-1542044806-2591636270b2?q=80&w=2066&auto=format&fit=crop" 
+                alt="Medieval Library" 
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black z-10" />
+
+            <div className="relative z-20 max-w-4xl animate-fade-in-up">
+              <div className="flex justify-center mb-6 space-x-4">
+                <span className="text-yellow-500 animate-pulse"><IconSparkles /></span>
+              </div>
+              <h1 className="text-5xl md:text-7xl font-bold mb-4 tracking-wider text-yellow-50">
+                LUZ Y NAVAJA
+              </h1>
+              <p className="text-xl md:text-3xl text-gray-300 font-light mb-8 font-sans">
+                De la Gran Síntesis de <span className="text-yellow-400 font-semibold">Aquino</span> a la Ruptura de <span className="text-blue-400 font-semibold">Ockham</span>.
+              </p>
+              <button 
+                onClick={startApp}
+                className="group relative inline-flex items-center justify-center px-8 py-3 text-lg font-medium text-white bg-transparent border border-yellow-500 rounded-full hover:bg-yellow-500 hover:text-black transition-all duration-500 ease-in-out shadow-[0_0_15px_rgba(234,179,8,0.5)] hover:shadow-[0_0_30px_rgba(234,179,8,0.8)]"
+              >
+                <span className="mr-2"><IconBookOpen /></span>
+                Entrar a la Biblioteca
+              </button>
+            </div>
+          </div>
+        );
+
+        const Navigation = ({ activeTab, setActiveTab }) => (
+          <nav className="fixed bottom-0 left-0 right-0 md:top-0 md:bottom-auto bg-black/90 backdrop-blur-md border-t md:border-b md:border-t-0 border-white/10 z-50 px-4 py-3 font-sans">
+            <div className="max-w-6xl mx-auto flex justify-between md:justify-center md:space-x-12 items-center text-xs md:text-sm">
+              <button 
+                onClick={() => setActiveTab('aquinas')}
+                className={`flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-2 transition-colors duration-300 ${activeTab === 'aquinas' ? 'text-yellow-400' : 'text-gray-500 hover:text-gray-300'}`}
+              >
+                <IconSun />
+                <span>Santo Tomás</span>
+              </button>
+              
+              <button 
+                onClick={() => setActiveTab('comparison')}
+                className={`flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-2 transition-colors duration-300 ${activeTab === 'comparison' ? 'text-purple-400' : 'text-gray-500 hover:text-gray-300'}`}
+              >
+                <IconScale />
+                <span>El Debate</span>
+              </button>
+
+              <button 
+                onClick={() => setActiveTab('ockham')}
+                className={`flex flex-col md:flex-row items-center space-y-1 md:space-y-0 md:space-x-2 transition-colors duration-300 ${activeTab === 'ockham' ? 'text-blue-400' : 'text-gray-500 hover:text-gray-300'}`}
+              >
+                <IconScissors />
+                <span>Ockham</span>
+              </button>
+            </div>
+          </nav>
+        );
+
+        const SectionCard = ({ section, theme }) => {
+          const [isOpen, setIsOpen] = useState(false);
+          const isAquinas = theme === 'aquinas';
+
+          return (
+            <div className={`mb-6 rounded-lg overflow-hidden transition-all duration-500 border ${isAquinas ? 'border-yellow-900/30 bg-orange-50' : 'border-blue-900/30 bg-slate-50'}`}>
+              <button 
+                onClick={() => setIsOpen(!isOpen)}
+                className={`w-full flex justify-between items-center p-6 text-left transition-colors ${isAquinas ? 'hover:bg-yellow-100/50' : 'hover:bg-blue-100/50'}`}
+              >
+                <div className="flex items-center space-x-4">
+                  <div className={`p-2 rounded-full ${isAquinas ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}`}>
+                    <IconScroll />
+                  </div>
+                  <h3 className={`text-xl md:text-2xl font-bold ${isAquinas ? 'font-aquinas text-yellow-900' : 'font-ockham text-slate-800'}`}>
+                    {section.title}
+                  </h3>
+                </div>
+                <div className={`transform transition-transform duration-300 ${isOpen ? 'rotate-180' : ''} ${isAquinas ? 'text-yellow-700' : 'text-blue-700'}`}>
+                    <IconChevronDown />
+                </div>
+              </button>
+              
+              <div className={`overflow-hidden transition-all duration-700 ease-in-out ${isOpen ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'}`}>
+                <div className={`p-6 pt-0 text-lg leading-relaxed ${isAquinas ? 'text-yellow-900/80 font-aquinas' : 'text-slate-700 font-ockham'}`}>
+                  {section.text.split('\n').map((paragraph, idx) => (
+                    <p key={idx} className="mb-4 last:mb-0">{paragraph}</p>
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        };
+
+        const PhilosopherView = ({ data }) => {
+          const isAquinas = data.theme === 'aquinas';
+          const bgClass = isAquinas ? 'bg-[#fdfbf7]' : 'bg-[#f8fafc]';
+          const accentColor = isAquinas ? 'text-yellow-600' : 'text-blue-600';
+          const headingFont = isAquinas ? 'font-aquinas' : 'font-ockham tracking-tight';
+          const imageFilter = isAquinas ? 'sepia-[.3] contrast-125' : 'grayscale contrast-125';
+          const bannerImage = isAquinas 
+            ? "https://images.unsplash.com/photo-1596262629166-5136872589e4?q=80&w=2070&auto=format&fit=crop"
+            : "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?q=80&w=2074&auto=format&fit=crop";
+
+          return (
+            <div className={`min-h-screen pb-24 ${bgClass} transition-colors duration-1000`}>
+              <div className="relative h-[60vh] overflow-hidden">
+                <div className="absolute inset-0">
+                  <img 
+                    src={bannerImage} 
+                    alt={data.name} 
+                    className={`w-full h-full object-cover transition-transform duration-[20s] hover:scale-110 ${imageFilter}`}
+                  />
+                  <div className={`absolute inset-0 bg-gradient-to-b ${isAquinas ? 'from-black/40 via-yellow-900/20 to-[#fdfbf7]' : 'from-black/50 via-blue-900/20 to-[#f8fafc]'}`} />
+                </div>
+                
+                <div className="absolute bottom-0 left-0 right-0 p-8 md:p-16 max-w-6xl mx-auto">
+                  <div className="animate-slide-up">
+                    <span className={`inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest mb-4 border ${isAquinas ? 'border-yellow-500 text-yellow-900 bg-yellow-50/80' : 'border-blue-500 text-blue-900 bg-blue-50/80'}`}>
+                      {data.era}
+                    </span>
+                    <h1 className={`text-6xl md:text-8xl font-bold mb-4 text-transparent bg-clip-text bg-gradient-to-r ${isAquinas ? 'from-yellow-800 to-yellow-500' : 'from-slate-900 to-slate-500'} ${headingFont}`}>
+                      {data.name}
+                    </h1>
+                    <h2 className={`text-2xl md:text-3xl ${isAquinas ? 'text-yellow-800 font-aquinas italic' : 'text-slate-600 font-light'}`}>
+                      {data.title}
+                    </h2>
+                  </div>
+                </div>
+              </div>
+
+              <main className="max-w-4xl mx-auto px-6 -mt-10 relative z-10">
+                <div className={`p-8 md:p-12 rounded-xl shadow-2xl mb-16 transform hover:-translate-y-2 transition-transform duration-300 ${isAquinas ? 'bg-white border-t-4 border-yellow-500' : 'bg-white border-l-4 border-blue-500'}`}>
+                  <div className={`mb-4 ${accentColor}`}><IconFeather /></div>
+                  <p className={`text-2xl md:text-3xl leading-relaxed text-center ${isAquinas ? 'font-aquinas italic text-gray-800' : 'font-ockham font-light text-gray-800'}`}>
+                    "{data.quote}"
+                  </p>
+                </div>
+
+                <div className="mb-16">
+                  <h3 className={`text-sm font-bold uppercase tracking-widest mb-4 ${isAquinas ? 'text-yellow-600' : 'text-blue-600'}`}>Resumen</h3>
+                  <p className={`text-xl md:text-2xl leading-relaxed ${isAquinas ? 'text-gray-700 font-aquinas' : 'text-slate-700 font-light'}`}>
+                    {data.summary}
+                  </p>
+                </div>
+
+                <div className="space-y-4">
+                  {data.sections.map((section) => (
+                    <SectionCard key={section.id} section={section} theme={data.theme} />
+                  ))}
+                </div>
+
+                <div className="my-24 text-center opacity-30">
+                    <div className="flex justify-center items-center space-x-4">
+                      <div className={`h-px w-24 ${isAquinas ? 'bg-yellow-800' : 'bg-slate-800'}`}></div>
+                      <div className={isAquinas ? 'text-yellow-800' : 'text-slate-800'}>
+                         {isAquinas ? <IconLandmark /> : <IconScissors />}
+                      </div>
+                      <div className={`h-px w-24 ${isAquinas ? 'bg-yellow-800' : 'bg-slate-800'}`}></div>
+                    </div>
+                </div>
+              </main>
+            </div>
+          );
+        };
+
+        const ComparisonView = () => (
+          <div className="min-h-screen bg-gray-100 pt-20 pb-24 px-4 md:px-8 font-sans">
+            <div className="max-w-6xl mx-auto">
+              <div className="text-center mb-16">
+                <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4 font-title">El Gran Debate</h2>
+                <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+                  Comparando dos visiones del mundo que definieron el destino de Occidente.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="bg-[#fdfbf7] rounded-xl shadow-lg border border-yellow-200 overflow-hidden">
+                  <div className="bg-yellow-100 p-6 border-b border-yellow-200">
+                    <h3 className="text-2xl font-bold text-yellow-900 font-aquinas text-center">Realismo (Aquino)</h3>
+                  </div>
+                  <div className="p-6 space-y-6">
+                    <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-yellow-400">
+                      <h4 className="font-bold text-yellow-800 mb-2">Los Universales</h4>
+                      <p className="text-gray-700 text-sm">Existen <strong>en la cosa</strong> (in re). La "Humanidad" es una esencia real compartida por todos los hombres.</p>
+                    </div>
+                    <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-yellow-400">
+                      <h4 className="font-bold text-yellow-800 mb-2">Fe y Razón</h4>
+                      <p className="text-gray-700 text-sm">Son <strong>armónicas</strong>. Colaboran para alcanzar la verdad. Dios es racional.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-slate-50 rounded-xl shadow-lg border border-blue-200 overflow-hidden">
+                  <div className="bg-blue-100 p-6 border-b border-blue-200">
+                    <h3 className="text-2xl font-bold text-slate-900 font-ockham text-center">Nominalismo (Ockham)</h3>
+                  </div>
+                  <div className="p-6 space-y-6">
+                    <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-blue-500">
+                      <h4 className="font-bold text-blue-800 mb-2">Los Universales</h4>
+                      <p className="text-gray-700 text-sm">Son solo <strong>nombres</strong> (flatus vocis). Solo existen individuos. No hay esencia común.</p>
+                    </div>
+                    <div className="bg-white p-4 rounded-lg shadow-sm border-l-4 border-blue-500">
+                      <h4 className="font-bold text-blue-800 mb-2">Fe y Razón</h4>
+                      <p className="text-gray-700 text-sm">Están <strong>separadas</strong>. Dios es Voluntad Absoluta, no está limitado por nuestra lógica racional.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-12 bg-white rounded-xl p-8 shadow-xl text-center">
+                <div className="mx-auto mb-4 w-12 text-purple-500"><IconBrain /></div>
+                <h3 className="text-2xl font-bold text-gray-800 mb-4">¿Por qué importa hoy?</h3>
+                <p className="text-gray-600 leading-relaxed">
+                  Aquino nos dio la confianza en que el universo es ordenado y comprensible. Ockham nos dio las herramientas (la Navaja) para la ciencia empírica y la política moderna secular. Nuestra civilización actual es hija del debate entre estos dos gigantes.
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+
+        const App = () => {
+          const [hasStarted, setHasStarted] = useState(false);
+          const [activeTab, setActiveTab] = useState('aquinas');
+          
+          useEffect(() => {
+            if(hasStarted) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }, [activeTab, hasStarted]);
+
+          if (!hasStarted) {
+            return <HeroSection startApp={() => setHasStarted(true)} />;
+          }
+
+          return (
+            <div className="min-h-screen bg-white">
+              <div className="animate-fade-in">
+                {activeTab === 'aquinas' && <PhilosopherView data={contentData.aquinas} />}
+                {activeTab === 'ockham' && <PhilosopherView data={contentData.ockham} />}
+                {activeTab === 'comparison' && <ComparisonView />}
+              </div>
+              <Navigation activeTab={activeTab} setActiveTab={setActiveTab} />
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+
